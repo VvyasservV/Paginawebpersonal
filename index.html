@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Just me - Yasser Vladimir</title>
+    <style>
+        :root {
+            --p-red: #ff0000;
+            --p-dark-red: #800000;
+            --p-black: #000000;
+            --font-main: 'Arial Black', sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            overflow: hidden;
+            background-color: var(--p-black);
+            font-family: var(--font-main);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            cursor: crosshair;
+        }
+
+        .body-background-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('bg-p3-main.jpg'); 
+            background-size: cover;
+            background-position: center;
+            z-index: 1;
+            transition: filter 0.5s ease, transform 0.8s ease;
+        }
+
+        .dimmer-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, transparent 20%, var(--p-black) 100%);
+            opacity: 0.4;
+            z-index: 2;
+            transition: opacity 0.5s ease;
+            pointer-events: none;
+        }
+
+        #content-viewer {
+            position: absolute;
+            bottom: 10vh;
+            left: 5vw;
+            width: 45vw;
+            height: 65vh;
+            z-index: 10;
+        }
+
+        .details-panel {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.45); 
+            border-right: 8px solid var(--p-red);
+            padding: 40px;
+            box-sizing: border-box;
+            opacity: 0;
+            transform: translateX(-100%) skewX(-5deg);
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            pointer-events: none;
+            background-size: cover;
+            background-position: center;
+            background-blend-mode: overlay; 
+            border-radius: 0 20px 20px 0;
+            box-shadow: 15px 0 30px rgba(0,0,0,0.5);
+        }
+
+        #panel-sobremi { background-image: url('bg-p3-sobremi.jpg'); }
+        #panel-musica { background-image: url('bg-p3-musica.jpg'); }
+        #panel-anime { background-image: url('bg-p3-anime.jpg'); }
+        #panel-deporte { background-image: url('bg-p3-deporte.jpg'); }
+        #panel-cine { background-image: url('bg-p3-peliculas.jpg'); }
+        #panel-fotografia { background-image: url('bg-p3-fotografia.jpg'); }
+
+        .details-panel h1 {
+            font-size: 3.5rem;
+            color: var(--p-red);
+            text-transform: uppercase;
+            margin: 0;
+            letter-spacing: -4px;
+            font-style: italic;
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.8); 
+        }
+
+        .details-panel ul { 
+            list-style: none; 
+            padding: 0; 
+            font-family: sans-serif; 
+            font-weight: bold; 
+            font-size: 1.2rem;
+            text-shadow: 1px 1px 5px rgba(0,0,0,0.9);
+        }
+        .details-panel li::before { content: "// "; color: var(--p-red); }
+
+        #main-menu {
+            position: absolute;
+            right: 5vw;
+            top: 20vh;
+            width: 40vw;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            z-index: 20;
+        }
+
+        .user-tag {
+            font-size: 1.8rem;
+            color: #fff;
+            text-transform: uppercase;
+            background: var(--p-red);
+            padding: 5px 20px;
+            margin-bottom: 30px;
+            transform: skewX(-15deg);
+            box-shadow: 8px 8px 0px #fff;
+        }
+
+        .menu-item {
+            font-size: 3rem;
+            color: #fff;
+            text-transform: uppercase;
+            cursor: pointer;
+            padding: 5px 20px;
+            margin: 5px 0;
+            transition: all 0.2s ease;
+            transform: skewX(-15deg);
+            text-decoration: none;
+            display: block;
+            text-align: right;
+            -webkit-text-stroke: 1px rgba(255,255,255,0.1);
+        }
+
+        .menu-item:hover {
+            background-color: var(--p-red);
+            color: var(--p-black);
+            transform: skewX(-15deg) translateX(-20px);
+            -webkit-text-stroke: 0;
+        }
+
+        input[type="radio"].trigger { display: none; }
+
+        #opt-sobremi:checked ~ .dimmer-overlay,
+        #opt-musica:checked ~ .dimmer-overlay,
+        #opt-anime:checked ~ .dimmer-overlay,
+        #opt-deporte:checked ~ .dimmer-overlay,
+        #opt-cine:checked ~ .dimmer-overlay,
+        #opt-fotografia:checked ~ .dimmer-overlay {
+            opacity: 0.8;
+        }
+
+        #opt-sobremi:checked ~ #content-viewer #panel-sobremi,
+        #opt-musica:checked ~ #content-viewer #panel-musica,
+        #opt-anime:checked ~ #content-viewer #panel-anime,
+        #opt-deporte:checked ~ #content-viewer #panel-deporte,
+        #opt-cine:checked ~ #content-viewer #panel-cine,
+        #opt-fotografia:checked ~ #content-viewer #panel-fotografia {
+            opacity: 1;
+            transform: translateX(0) skewX(0deg);
+            pointer-events: auto;
+        }
+
+        .nav-icons {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 30;
+        }
+        .icon-box {
+            background: var(--p-red);
+            color: white;
+            padding: 5px 10px;
+            font-size: 1rem;
+            transform: skewX(-10deg);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="body-background-layer"></div>
+    <div class="dimmer-overlay"></div>
+
+    <input type="radio" id="opt-none" name="p3-menu" class="trigger" checked>
+    <input type="radio" id="opt-sobremi" name="p3-menu" class="trigger">
+    <input type="radio" id="opt-musica" name="p3-menu" class="trigger">
+    <input type="radio" id="opt-anime" name="p3-menu" class="trigger">
+    <input type="radio" id="opt-deporte" name="p3-menu" class="trigger">
+    <input type="radio" id="opt-cine" name="p3-menu" class="trigger">
+    <input type="radio" id="opt-fotografia" name="p3-menu" class="trigger">
+
+    <div id="content-viewer">
+        <div class="details-panel" id="panel-sobremi">
+            <h1>Bio</h1>
+            <ul>
+                <li>Me llamo Yasser Vladimir Cruz Miranda</li>
+                <li>Tengo 21 años</li>
+                <li>Soy originario del estado de Guerrero</li>
+                <li>Estudio Ingeniería en Computación en la UNAM</li>
+                <li>Me gustaría especializarme en Bases de Datos</li>
+                <li>Me gusta mucho la música, el anime, el cine y la fotografía</li>
+                <li>Tengo un gato llamado Yuki</li>
+                <li>A veces procrastino más de lo que debería</li>
+            </ul>
+        </div>
+
+        <div class="details-panel" id="panel-musica">
+            <h1>La musica para mi</h1>
+            <ul>
+                <li>Toda mi vida la música ha estado para mí. En cada situación, en cada problema, la música ha sido mi mayor motivación. La música es y siempre será parte de mi vida. Porque aunque a veces no entienda lo que siento, las canciones lo dicen por mí.</li>
+                <li>Probablemente escuchar musica es la actividad que mas disfruto, amo escuchar musica y sentir que el mundo se silencia por horas</li>
+                <li>A veces no necesitas un consejo ni que nadie te diga qué hacer, solo necesitas ponerte los audífonos y dejar que la música haga el trabajo. Es la forma más fácil de desconectarte de todo el ruido de afuera y enfocarte en lo que traes en la cabeza.
+
+Hay canciones que parecen escritas exactamente para lo que estoy pasando en ese momento, y eso ayuda un buen a procesar las cosas. Al final, no importa si es para motivarte a seguir o simplemente para pasar el rato, la música siempre termina siendo el mejor apoyo para el día a día. Sin ella, todo sería mucho más pesado y aburrido.</li>
+                <li>Al final, no importa el género; cada uno es especial a su manera. Obvio hay géneros que disfruto mucho más que otros, pero todos tienen algo que aporta en el momento justo. Por todo esto, decidí empezar mi colección con un tocadiscos y vinilos. Escuchar música en formato físico es otro nivel; es todo un sentimiento tener el álbum en las manos y tomarte el tiempo de poner la aguja. Es la mejor forma de darle a la música el lugar que se merece en mi día a día.</li>
+            </ul>
+        </div>
+
+        <div class="details-panel" id="panel-anime">
+            <h1>Anime y Manga</h1>
+            <ul>
+                <li>El anime para mí es algo más profundo que solo una caricatura japonesa animada. Me ha ayudado a sobrellevar momentos dificiles de mi vida, me ha formado como individuo y me ha ayudado a cambiar mi visión y perspectiva sobre la vida, me ha enseñado muchas lecciones de vida, valores y temas; realmente es algo que tienes que experimentar por ti mismo.</li>
+                <li>Desde que era niño, estas historias han estado ahí. Lo que empezó como un simple pasatiempo frente a la tele se convirtió en algo que me acompañó mientras crecía. Mientras otros veían solo dibujos, yo encontraba ejemplos de superación y personajes que no se rendían a pesar de tenerlo todo en contra. Esas lecciones se te quedan grabadas y, con el tiempo, te das cuenta de que mucho de lo que eres hoy, de tus valores y de tu forma de ver el mundo, viene de esas historias que te marcaron desde pequeño.</li>
+            </ul>
+        </div>
+
+        <div class="details-panel" id="panel-deporte">
+            <h1>Ejercicio</h1>
+            <ul>
+                <li>Mi deporte favorito es el voleibol. Antes lo practicaba, pero debido a temas de horarios tuve que dejarlo; sin embargo, aún disfruto mucho viendo los partidos.</li>
+                <li>También me gusta ir al gym. No tengo una razón en específico para ir, pero me ayuda con el estrés de la escuela y a despejarme un rato al final del día.</li>
+            </ul>
+        </div>
+
+        <div class="details-panel" id="panel-cine">
+            <h1>Cinema</h1>
+            <ul>
+                <li>Me gusta mucho el cine creo que es mucho más que solo ver una pantalla por un par de horas; es la forma en la que logro conectar con historias y emociones que a veces ni yo mismo sé cómo expresar o que ni si quiera he vivido pero de alguna manera puedo entender a los personajes.</li>
+                <li>Me impresiona cómo una buena combinación de imágenes, música y actuaciones puede transmitir tanto peso emocional y quedarse conmigo mucho tiempo después de que terminan los créditos. Hay historias que simplemente me han marcado porque llegaron en el momento exacto en que necesitaba verlas.</li>
+                <li>Por eso uso Letterboxd, porque me gusta tener ese espacio personal para registrar lo que voy viendo y cómo me hace sentir cada película. Es mi manera de darle orden a mis gustos, de recordar qué me impactó de cada historia y de compartir mi pasión por el cine con los demás. Al final, es mi rincón para disfrutar de lo que me gusta y valorar el impacto que estas historias tienen en mi vida.</li>
+            </ul>
+        </div>
+
+        <div class="details-panel" id="panel-fotografia">
+            <h1>Visuals</h1>
+            <ul>
+                <li>La fotografía es una de las mejores formas de ver el mundo desde ángulos distintos. No soy fotógrafo profesional ni pretendo serlo, pero me gusta mucho observar cómo una imagen puede captar una perspectiva que a veces ignoramos. Siento que cada foto tiene su propia manera de contar una historia o de mostrar una realidad diferente según quién la mire.</li>
+                <li>Lo que más disfruto es ese sentimiento de capturar momentos con mis amigos. Siempre cargamos con nuestra cámara digital para registrar lo que vamos viviendo; no buscamos la foto perfecta, sino guardar el recuerdo de ese instante exacto.</li>
+                <li>Para mí, la fotografía tiene ese valor: es nuestra manera de documentar nuestra propia visión de las cosas y de tener algo real que nos haga volver a esos días, viéndolos tal cual los vivimos.</li>
+            </ul>
+        </div>
+    </div>
+
+    <nav id="main-menu">
+        <div class="user-tag">Yasser Vladimir Cruz Miranda</div>
+        
+        <label for="opt-sobremi" class="menu-item">SOBRE MÍ</label>
+        <label for="opt-musica" class="menu-item">MÚSICA</label>
+        <label for="opt-anime" class="menu-item">ANIME</label>
+        <label for="opt-deporte" class="menu-item">DEPORTE</label>
+        <label for="opt-cine" class="menu-item">CINE</label>
+        <label for="opt-fotografia" class="menu-item">FOTOGRAFÍA</label>
+        <a href="index.html" class="menu-item" style="color: var(--p-red); font-size: 1.5rem;">[ Volver ]</a>
+    </nav>
+
+    <div class="nav-icons">
+        <div class="icon-box">↑</div>
+        <div class="icon-box">ENTER</div>
+        <div class="icon-box">↓</div>
+    </div>
+
+</body>
+</html>
